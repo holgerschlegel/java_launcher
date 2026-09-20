@@ -9,8 +9,7 @@ use crate::config::AppConfig;
 mod config;
 mod java;
 
-//TODO Beispiel als Referenz: https://github.com/AstroImageJ/Why/tree/master/src
-
+/// Java Launcher main entry point
 fn main() -> Result<()> {
     let config_path = get_config_path()?;
     let app_config = load_config(&config_path)?;
@@ -23,11 +22,13 @@ fn main() -> Result<()> {
 }
 
 fn run(config_path: &Path, app_config: AppConfig) -> Result<()> {
+    let exe_version = env!("CARGO_PKG_VERSION");
+    
     if let Some(logging_config) = app_config.logging {
         log4rs::config::init_raw_config(logging_config)
                 .expect("Failed to initialize log4rs logging");
     }
-    log::info!("Starting Java Laucher with config: {:?}", config_path.display());
+    log::info!("Starting Java Laucher {exe_version} with config: {:?}", config_path.display());
 
     if let Some(home) = config_path.parent() {
         if env::set_current_dir(home).is_ok() {
