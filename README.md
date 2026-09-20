@@ -1,14 +1,15 @@
 # Java Launcher
 
-A simple linux native launcher for java applications. I mainly created to prevent KDE taskbar grouping multipe different java applications as a single icon.
+A simple linux native launcher for java applications. I mainly created it to prevent KDE taskbar grouping multipe different java applications into a single icon.
 
 My first project using Rust ...
 
 
 ## Features
 
-- A single executable to be copied instead of rebuild for each application
-- A simple yaml configuration file to control the launcher
+- Single executable to be copied instead of rebuild for each application
+- Simple yaml configuration file to control the launcher
+- Changes working directory to the directory of the launcher executable
 
 
 ## Todos
@@ -20,7 +21,7 @@ My first project using Rust ...
 ## Setup Launcher
 
 Just copy/rename the launcher executable to a suitable name.  
-Create a yaml file with the same name and the suffic `_launch.yaml` to configure the launcher.  
+Create a yaml file with the same name and the suffix `_launch.yaml` to configure the launcher.  
 If the executable name is `myapp` it will read the configuration file `myapp_launch.yaml`.
 
 **example_launch.yaml**
@@ -56,7 +57,8 @@ A yaml file with the following main entries:
 - `logging` *optional*  
   Logging configuration for the launcher itself. Supports all options log4rs provide except the `refresh_rate` option.  
   The configuration must be placed in the `logging` element instead of the yaml file top level.  
-  See [log4rs](https://docs.rs/log4rs/latest/log4rs/) for details.
+  See [log4rs](https://docs.rs/log4rs/latest/log4rs/) for details.  
+  If not set, logging is disabled. Errors are always output to the standard error output.
 
 ### java
 
