@@ -26,41 +26,17 @@ If the executable name is `myapp` it will read the configuration file `myapp_lau
 
 **example_launch.yaml**
 ```yaml
-java:
-    jvm_options:
-        - "-Xmx1g"
-    main_class: test.Main
-    classpath:
-        - main.jar
-        - libs/*
-
-logging:
-    appenders:
-        file_logger:
-            kind: file
-            path: "example_launch.log"
-            append: false
-            encoder:
-                pattern: "{d(%F %T.%3f)} [{l}]: {m}{n}"
-    root:
-        level: info
-        appenders:
-            - file_logger
+jvm_options:
+    - "-Xmx1g"
+main_class: test.Main
+classpath:
+    - main.jar
+    - libs/*
 ```
 
 ## Configuration File
 
 A yaml file with the following main entries:
-
-- `java` *required*  
-  Parameter for launching the JavaVM and application.
-- `logging` *optional*  
-  Logging configuration for the launcher itself. Supports all options log4rs provide except the `refresh_rate` option.  
-  The configuration must be placed in the `logging` element instead of the yaml file top level.  
-  See [log4rs](https://docs.rs/log4rs/latest/log4rs/) for details.  
-  If not set, logging is disabled. Errors are always output to the standard error output.
-
-### java
 
 - `runtime` *optional*  
   Directory of the java runtime to use. Can be a path relative to the directory of the laucher executable like `jre` or an absolute path.  
@@ -76,3 +52,8 @@ A yaml file with the following main entries:
   - All files in a directory: `libs/*`
 - `program_args` *optional*  
   List of arguments to always pass to the java main method. Arguments passed to the launcher are added after this arguments.
+
+- `log_level` *optional*  
+  If set, a launcher log file is create using the specified log level. Allowed values are `off`, `error`, `warn`, `info`, or `debug`.  
+  The log file is named as the launcher configuration file but with extension `.log` instead of `.yaml`. Any existing file with that name is overwritten on launcher start.  
+  If not set, no log file is written. Errors are always output to the standard error output.

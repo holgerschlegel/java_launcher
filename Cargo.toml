@@ -13,3 +13,9 @@ log4rs = "1.4.0"
 serde = { version = "1.0.229", features = ["derive"] }
 walkdir = "2.5.0"
 yaml_serde = "0.10.7"
+
+# From https://github.com/johnthagen/min-sized-rust
+[profile.release]
+strip = true        # strip Symbols from Binary
+lto = true          # Enable Link Time Optimization (LTO)
+codegen-units = 1   # Reduce Parallel Code Generation Units to Increase Optimization

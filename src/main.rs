@@ -1,5 +1,8 @@
 use anyhow::{Context, Result}; 
 use log4rs;
+use log4rs::append::file::FileAppender;
+use log4rs::config::{Appender, Config, Root};
+use log4rs::encode::pattern::PatternEncoder;
 use std::env;
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -11,51 +14,62 @@ mod java;
 
 /// Java Launcher main entry point
 fn main() -> Result<()> {
-    let config_path = get_config_path()?;
+    let exe_path = env::current_exe()
+            .context("Failed to find current executable")?;
+    let config_path = derive_path(&exe_path, FILE_SUFFIX_LAUNCH_CONFIG);
     let app_config = load_config(&config_path)?;
 
-    if let Err(err) = run(&config_path, app_config) {
+    init_logging(&exe_path, &app_config);
+    let exe_version = env!("CARGO_PKG_VERSION");
+    log::info!("Starting Java Laucher {exe_version} with config: {}", config_path.display());
+
+    if let Err(err) = run(&exe_path, &app_config) {
         log::error!("{:?}", err);
         return Err(err); 
     }
     Ok(())
 }
 
-fn run(config_path: &Path, app_config: AppConfig) -> Result<()> {
-    let exe_version = env!("CARGO_PKG_VERSION");
-    
-    if let Some(logging_config) = app_config.logging {
-        log4rs::config::init_raw_config(logging_config)
-                .expect("Failed to initialize log4rs logging");
-    }
-    log::info!("Starting Java Laucher {exe_version} with config: {:?}", config_path.display());
-
-    if let Some(home) = config_path.parent() {
+// separated run function for error handling purpose
+fn run(exe_path: &Path, app_config: &AppConfig) -> Result<()> {
+    if let Some(home) = exe_path.parent() {
         if env::set_current_dir(home).is_ok() {
-            log::info!("Set working directory: {:?}", home.display())
+            log::info!("Set working directory: {}", home.display())
         }
     }
 
-    java::run_jvm(&app_config.java)?;
+    java::run_jvm(app_config)?;
 
-    log::info!("Exiting Java Laucher");
     Ok(())
 }
 
-const LAUNCHER_CONFIG_SUFFIX: &str = "_launch.yaml";
+fn init_logging(exe_path: &Path, app_config: &AppConfig) {
+    if let Some(log_level) = app_config.log_level {
+        let log_path = derive_path(exe_path, FILE_SUFFIX_LAUNCH_LOG);
+        let log_appender = FileAppender::builder()
+                .append(false)
+                .encoder(Box::new(PatternEncoder::new("{d(%F %T.%3f)} [{l}]: {m}{n}")))
+                .build(log_path)
+                .unwrap();
 
-fn get_config_path() -> Result<PathBuf> {
-    let exe_path = env::current_exe()
-            .context("Failed to find current executable")?;
+        let config = Config::builder()
+                .appender(Appender::builder().build("file_logger", Box::new(log_appender)))
+                .build(Root::builder().appender("file_logger").build(log_level))
+                .unwrap();
 
-    // config file for executable "abc" is "abc_launch.yaml" to prevent collision with java application config file
-    let mut config_file_name = exe_path.file_name()
-            .expect("Executable with no file name?")
-            .to_os_string();
-    config_file_name.push(LAUNCHER_CONFIG_SUFFIX);
-    let config_path = exe_path.with_file_name(config_file_name);
+        log4rs::init_config(config)
+                .expect("Failed to initialize log4rs logging");
+    }
+}
 
-    Ok(config_path)
+// using file name suffix starting with "_launch" to prevent collision with extra java application files
+const FILE_SUFFIX_LAUNCH_CONFIG: &str = "_launch.yaml";
+const FILE_SUFFIX_LAUNCH_LOG: &str = "_launch.log";
+
+fn derive_path(exe_path: &Path, suffix: &str) -> PathBuf {
+    let mut file_name = exe_path.file_name().expect("No file name").to_os_string();
+    file_name.push(suffix);
+    exe_path.with_file_name(file_name)
 }
 
 fn load_config(path: &Path) -> Result<AppConfig> {
