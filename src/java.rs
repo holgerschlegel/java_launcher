@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 use jni::{InitArgs, InitArgsBuilder, JNIVersion, JavaVM, jni_str, jni_sig};
 use jni::objects::{JClass, JObjectArray, JString, JValue};
 use std::env;
+use std::fs;
 use std::path::{Path, PathBuf};
 use walkdir::{DirEntry, WalkDir};
 
@@ -65,7 +66,12 @@ fn build_jvm_args(app_config: &AppConfig) -> Result<InitArgs<'_>>{
     }
 
     if !app_config.classpath.is_empty() {
-        builder = builder.option(format!("-Djava.class.path={}", app_config.classpath.join(PATH_SEPARATOR)));
+        // expand classpath entries for directories as the standard java launcher does
+        let mut classpath_entries = Vec::new();
+        for entry in app_config.classpath.iter() {
+            expand_classpath_entry(&entry, &mut classpath_entries);
+        }
+        builder = builder.option(format!("-Djava.class.path={}", classpath_entries.join(PATH_SEPARATOR)));
     }
 
     let args = builder.build().context("Failed to build jvm init args")?;
@@ -110,4 +116,28 @@ fn find_file(base: &Path, file: &str) -> Option<PathBuf> {
 
 fn is_hidden(entry: &DirEntry) -> bool {
     entry.file_name().to_str().map(|s| s.starts_with(".")).unwrap_or(false)
+}
+
+fn expand_classpath_entry(input: &str, output: &mut Vec<String>) {
+    if input.ends_with("/*") || input.ends_with(r"\*") {
+        // directory, add every jar file in the directory, not recursive
+        let base_dir = &input[..input.len() - 2];
+        if let Ok(entries) = fs::read_dir(base_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file() {
+                    if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
+                        if ext.eq_ignore_ascii_case("jar") {
+                            if let Some(path_str) = path.to_str() {
+                                output.push(path_str.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        // single file, add as-is
+        output.push(input.to_string());
+    }
 }
