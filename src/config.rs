@@ -20,4 +20,6 @@ pub struct AppConfig {
     pub program_args: Vec<String>,
 
     pub log_level: Option<LevelFilter>,
+
+    pub log_directory: Option<String>,
 }

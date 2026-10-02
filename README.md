@@ -57,3 +57,6 @@ A yaml file with the following main entries:
   If set, a launcher log file is create using the specified log level. Allowed values are `off`, `error`, `warn`, `info`, or `debug`.  
   The log file is named as the launcher configuration file but with extension `.log` instead of `.yaml`. Any existing file with that name is overwritten on launcher start.  
   If not set, no log file is written. Errors are always output to the standard error output.
+- `log_directory` *optional*  
+  If set, the launcher log file is written in the specified directory. The directory can be absolute or relative to the launcher executable directory.
+  If not set, the launcher log file is created written in the launcher executable directory.

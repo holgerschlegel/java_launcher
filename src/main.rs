@@ -16,7 +16,7 @@ mod java;
 fn main() -> Result<()> {
     let exe_path = env::current_exe()
             .context("Failed to find current executable")?;
-    let config_path = derive_path(&exe_path, FILE_SUFFIX_LAUNCH_CONFIG);
+    let config_path = get_config_path(&exe_path);
     let app_config = load_config(&config_path)?;
 
     init_logging(&exe_path, &app_config);
@@ -43,9 +43,13 @@ fn run(exe_path: &Path, app_config: &AppConfig) -> Result<()> {
     Ok(())
 }
 
+// using file name suffix starting with "_launch" to prevent collision with extra java application files
+const FILE_SUFFIX_LAUNCH_CONFIG: &str = "_launch.yaml";
+const FILE_SUFFIX_LAUNCH_LOG: &str = "_launch.log";
+
 fn init_logging(exe_path: &Path, app_config: &AppConfig) {
     if let Some(log_level) = app_config.log_level {
-        let log_path = derive_path(exe_path, FILE_SUFFIX_LAUNCH_LOG);
+        let log_path = get_log_path(exe_path, app_config.log_directory.as_ref());
         let log_appender = FileAppender::builder()
                 .append(false)
                 .encoder(Box::new(PatternEncoder::new("{d(%F %T.%3f)} [{l}]: {m}{n}")))
@@ -62,13 +66,26 @@ fn init_logging(exe_path: &Path, app_config: &AppConfig) {
     }
 }
 
-// using file name suffix starting with "_launch" to prevent collision with extra java application files
-const FILE_SUFFIX_LAUNCH_CONFIG: &str = "_launch.yaml";
-const FILE_SUFFIX_LAUNCH_LOG: &str = "_launch.log";
+fn get_log_path(exe_path: &Path, log_directory: Option<&String>) -> PathBuf {
+    let directory = exe_path.parent().expect("No directory");
+    let directory = if let Some(log_dir) = log_directory {
+        // if relative, append log_dir to executable directory
+        // if absolute, use log_dir as-is
+        directory.join(log_dir)
+    } else {
+        directory.to_path_buf()
+    };
 
-fn derive_path(exe_path: &Path, suffix: &str) -> PathBuf {
+    // always use executable name with specific suffix as file name
+    let mut log_file_name = exe_path.file_name().expect("No file name").to_os_string();
+    log_file_name.push(FILE_SUFFIX_LAUNCH_LOG);
+
+    directory.join(log_file_name)
+}
+
+fn get_config_path(exe_path: &Path) -> PathBuf {
     let mut file_name = exe_path.file_name().expect("No file name").to_os_string();
-    file_name.push(suffix);
+    file_name.push(FILE_SUFFIX_LAUNCH_CONFIG);
     exe_path.with_file_name(file_name)
 }
 
