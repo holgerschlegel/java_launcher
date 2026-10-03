@@ -9,8 +9,15 @@ use walkdir::{DirEntry, WalkDir};
 use crate::config::AppConfig;
 
 /// name of the dynamic Java library file
+#[cfg(target_os = "windows")]
+const JVM_LIBRARY_NAME: &str = "jvm.dll";
+#[cfg(not(target_os = "windows"))]
 const JVM_LIBRARY_NAME: &str = "libjvm.so";
+
 /// path separator, used for classpath
+#[cfg(target_os = "windows")]
+const PATH_SEPARATOR: &str = ";";
+#[cfg(not(target_os = "windows"))]
 const PATH_SEPARATOR: &str = ":";
 
 /// Creates the JavaVM and calls the specified main method.

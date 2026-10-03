@@ -1,3 +1,6 @@
+// disable windows console being opened on Windows builds
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use anyhow::{Context, Result}; 
 use log4rs;
 use log4rs::append::file::FileAppender;
@@ -84,7 +87,8 @@ fn get_log_path(exe_path: &Path, log_directory: Option<&String>) -> PathBuf {
 }
 
 fn get_config_path(exe_path: &Path) -> PathBuf {
-    let mut file_name = exe_path.file_name().expect("No file name").to_os_string();
+    // with_extension("") to remove the ".exe" on windows
+    let mut file_name = exe_path.with_extension("").file_name().expect("No file name").to_os_string();
     file_name.push(FILE_SUFFIX_LAUNCH_CONFIG);
     exe_path.with_file_name(file_name)
 }

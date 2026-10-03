@@ -1,0 +1,13 @@
+[tasks.build-linux]
+description = "Builds the Release for Linux"
+command = "cargo"
+args = [ "zigbuild", "--target", "x86_64-unknown-linux-gnu", "--release" ]
+
+[tasks.build-windows]
+description = "Builds the Release for Windows"
+command = "cargo"
+args = [ "zigbuild", "--target", "x86_64-pc-windows-gnu", "--release" ]
+
+[tasks.dist]
+description = "Builds all releases"
+dependencies = [ "build-linux", "build-windows" ]
