@@ -24,6 +24,11 @@ Just copy/rename the launcher executable to a suitable name.
 Create a yaml file with the same name and the suffix `_launch.yaml` to configure the launcher.  
 If the executable name is `myapp` it will read the configuration file `myapp_launch.yaml`.
 
+Place the configuration file in the directory of the launcher executable or in a direct subdirectory.
+If it exists, the configuration file in the launcher executable directory is used.
+Otherwise, subdirectories are searched (not recursive) and the first found file with the matching name is used.
+The launcher log output, if enabled, contains the path of the used configuration file.
+
 **example_launch.yaml**
 ```yaml
 jvm_options:

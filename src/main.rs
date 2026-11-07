@@ -9,6 +9,7 @@ use log4rs::encode::pattern::PatternEncoder;
 use std::env;
 use std::fs::File;
 use std::path::{Path, PathBuf};
+use walkdir::WalkDir;
 
 use crate::config::AppConfig;
 
@@ -90,7 +91,27 @@ fn get_config_path(exe_path: &Path) -> PathBuf {
     // with_extension("") to remove the ".exe" on windows
     let mut file_name = exe_path.with_extension("").file_name().expect("No file name").to_os_string();
     file_name.push(FILE_SUFFIX_LAUNCH_CONFIG);
-    exe_path.with_file_name(file_name)
+
+    // use default file if it exists
+    let default_path = exe_path.with_file_name(&file_name);
+    if default_path.is_file() {
+        return default_path;
+    }
+
+    // not found, search for the file in direct subdirectories
+    if let Some(parent_dir) = exe_path.parent() {
+        let found = WalkDir::new(parent_dir).min_depth(2).max_depth(2)
+            .into_iter()
+            .filter_map(|e| e.ok())
+            //?Versteckte Ordner ignorieren? Dann: .filter(|e| !is_hidden(e))
+            .find(|e| e.file_type().is_file() && e.file_name() == file_name);
+        if let Some(entry) = found {
+            return entry.into_path();
+        }
+    }
+
+    // not found in subdirectories, return not found default file
+    default_path
 }
 
 fn load_config(path: &Path) -> Result<AppConfig> {
