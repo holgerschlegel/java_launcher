@@ -65,3 +65,13 @@ A yaml file with the following main entries:
 - `log_directory` *optional*  
   If set, the launcher log file is written in the specified directory. The directory can be absolute or relative to the launcher executable directory.
   If not set, the launcher log file is created written in the launcher executable directory.
+
+## License
+
+Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE) or <https://apache.org>).
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+licensed as above, without any additional terms or conditions.

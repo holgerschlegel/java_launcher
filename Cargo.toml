@@ -1,17 +1,18 @@
 [package]
 name = "java_launcher"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
+license = "Apache-2.0"
 description = "A simple configurable java launcher"
 repository = "https://github.com/holgerschlegel/java_launcher"
 
 [dependencies]
-anyhow = "1.0.104"
-jni = { version = "0.22.4", features = ["invocation"] }
-log = "0.4.34"
+anyhow = "1.0.105"
+jni = { version = "0.22.5", features = ["invocation"] }
+log = "0.4.35"
 log4rs = "1.4.0"
-serde = { version = "1.0.229", features = ["derive"] }
-walkdir = "2.5.0"
+serde = { version = "1.0.230", features = ["derive"] }
+walkdir = "3.1.1"
 yaml_serde = "0.10.7"
 
 # From https://github.com/johnthagen/min-sized-rust
